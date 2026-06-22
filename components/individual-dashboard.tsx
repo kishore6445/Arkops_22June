@@ -34,6 +34,7 @@ export function IndividualDashboard({
   const [isLoadingData, setIsLoadingData] = useState(true)
   const [isTrackingLoading, setIsTrackingLoading] = useState(true)
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>("today")
+  const [cycleProgress, setCycleProgress] = useState<Record<string, number>>({})
   
   // Tasks state
   const { tasks, addTask, updateTask, deleteTask, completeTask } = useTasks()
@@ -53,8 +54,7 @@ export function IndividualDashboard({
 
         const pmResult = await pmResponse.json().catch(() => ({}))
         const vtResult = await vtResponse.json().catch(() => ({}))
-        console.log("Power moves response:", pmResult)
-        console.log("Victory targets response:", vtResult)
+        
 
 
         if (!isActive) return
@@ -118,7 +118,6 @@ export function IndividualDashboard({
       : []
 
 
-      console.log("My Victory Targets:", myVictoryTargets)
 
       
 
@@ -167,11 +166,15 @@ export function IndividualDashboard({
     return pm.targetPerCycle ?? pm.weeklyTarget ?? 1
   }
 
+  console.log("GetCycleTarget values:", {getCycleTarget});
+
   const getCycleActual = (pm: any) => {
     // return pm.currentActual ?? pm.progress ?? pm.dailyActual ?? pm.weeklyActual ?? 0
       return pm.progress ?? pm.weeklyActual ?? pm.currentActual ?? pm.dailyActual ?? 0
 
   }
+
+  console.log("GetCycleActual values:", {getCycleActual});
   
 
 
@@ -280,11 +283,51 @@ export function IndividualDashboard({
     }
   }, [selectedPeriod, powerMoveIds])
 
+
+  useEffect(() => {
+  if (!powerMoveIds) {
+    setCycleProgress({})
+    return
+  }
+
+  const controller = new AbortController()
+
+  const loadCycleProgress = async () => {
+    try {
+      const response = await fetch(
+        `/api/power-move-cycle-progress?powerMoveIds=${encodeURIComponent(powerMoveIds)}`,
+        { signal: controller.signal }
+      )
+
+      const result = await response.json().catch(() => ({}))
+
+      if (!response.ok || !Array.isArray(result.progress)) return
+
+      const progressMap: Record<string, number> = {}
+
+      result.progress.forEach((row: any) => {
+        progressMap[row.power_move_id] = row.actual ?? 0
+      })
+
+      setCycleProgress(progressMap)
+    } catch {
+      // ignore
+    }
+  }
+
+  loadCycleProgress()
+
+  return () => {
+    controller.abort()
+  }
+}, [powerMoveIds])
+
   const periodData = myPowerMoves.reduce(
     (acc, pm) => {
       const target = getCycleTarget(pm)
       if (!target) return acc
-      const safeActual = Math.max(getCycleActual(pm) || 0, 0)
+     // const safeActual = Math.max(getCycleActual(pm) || 0, 0)
+      const safeActual = Math.max(cycleProgress[pm.id] ?? 0, 0)
       return {
         completed: acc.completed + Math.min(safeActual, target),
         total: acc.total + target,
@@ -341,8 +384,7 @@ export function IndividualDashboard({
         return updatedPm
       }),
     )
-//debugger
-    console.log("Marking Power Move complete with payload:", payload)
+
     try {
       await fetch("/api/power-move-tracking", {
         method: "POST",
@@ -391,10 +433,7 @@ export function IndividualDashboard({
 
   const executionStatus = getExecutionStatus()
 
-  console.log("powerMoves", powerMoves)
-console.log("myPowerMoves", myPowerMoves)
-console.log("periodData", periodData)
-console.log("executionPercentage", executionPercentage)
+
 
   const completedPowerMoves = myPowerMoves.filter((pm) => {
     const target = getCycleTarget(pm)
@@ -408,7 +447,7 @@ console.log("executionPercentage", executionPercentage)
     ? `${completedPowerMoves} / ${myPowerMoves.length}` : '_'
    
 
-  console.log("My Targets on Pace:", targetsOnPaceDisplay);
+  // console.log("My Targets on Pace:", targetsOnPaceDisplay);
   const executionTrendLabel = executionPercentage >= 60 ? 'Rising' : executionPercentage >= 30 ? 'Stable' : 'Falling'
 
   // Calculate today's power moves
