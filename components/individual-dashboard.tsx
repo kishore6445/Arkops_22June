@@ -124,12 +124,11 @@ export function IndividualDashboard({
   const getTodayTarget = (pm: any) => {
     return pm.dailyTarget ?? 1
   }
-  console.log("GetTodayTarget values:", {getTodayTarget});
 
   const getTodayActual = (pm: any) => {
     return pm.dailyActual ?? 0
   }
-  console.log("GetTodayActual values:", {getTodayActual});
+  // console.log("GetTodayActual values:", {getTodayActual});
 
   // Period-specific values are used only for saving tracking rows.
   // Overall Power Move progress should use cycle target/actual below.
@@ -169,12 +168,15 @@ export function IndividualDashboard({
   console.log("GetCycleTarget values:", {getCycleTarget});
 
   const getCycleActual = (pm: any) => {
-    // return pm.currentActual ?? pm.progress ?? pm.dailyActual ?? pm.weeklyActual ?? 0
-      return pm.progress ?? pm.weeklyActual ?? pm.currentActual ?? pm.dailyActual ?? 0
+    //debugger;
+    // return pm.progress ?? pm.weeklyActual ?? pm.currentActual ?? pm.dailyActual ?? 0
+    const actual = cycleProgress[pm.id] ?? pm.progress ?? pm.weeklyActual ?? pm.currentActual ?? pm.dailyActual ?? 0
+    console.log("GetCycleActual values:", {pm, actual});
+    return actual
+     
 
   }
 
-  console.log("GetCycleActual values:", {getCycleActual});
   
 
 
@@ -306,7 +308,12 @@ export function IndividualDashboard({
       const progressMap: Record<string, number> = {}
 
       result.progress.forEach((row: any) => {
-        progressMap[row.power_move_id] = row.actual ?? 0
+      //  progressMap[row.power_move_id] = row.actual ?? 0
+        progressMap[row.power_move_id] =     (progressMap[row.power_move_id] ?? 0) + Number(row.actual ?? 0)
+
+
+     
+        
       })
 
       setCycleProgress(progressMap)
@@ -326,8 +333,8 @@ export function IndividualDashboard({
     (acc, pm) => {
       const target = getCycleTarget(pm)
       if (!target) return acc
-     // const safeActual = Math.max(getCycleActual(pm) || 0, 0)
-      const safeActual = Math.max(cycleProgress[pm.id] ?? 0, 0)
+      const safeActual = Math.max(getCycleActual(pm) || 0, 0)
+     // const safeActual = Math.max(cycleProgress[pm.id] ?? 0, 0)
       return {
         completed: acc.completed + Math.min(safeActual, target),
         total: acc.total + target,
@@ -340,13 +347,13 @@ export function IndividualDashboard({
   const executionPercentage = periodData.total > 0 ? Math.round((periodData.completed / periodData.total) * 100) : 0
 
   const handleCompletePowerMove = async (id: string) => {
+    
     const selectedPm = powerMoves.find((pm) => pm.id === id)
     if (!selectedPm) return
 
     const target = getTrackingTarget(selectedPm, selectedPeriod)
    // const actual = getTrackingActual(selectedPm, selectedPeriod)
     const actual = getCycleActual(selectedPm)
-    //debugger
     console.log(actual, target)
     if (target <= 0) return
 
@@ -604,7 +611,7 @@ export function IndividualDashboard({
               {periodData.completed} <span className='text-stone-400'>/</span> {periodData.total}
             </div>
             <p className='text-xs font-semibold text-stone-600 mt-2 uppercase tracking-wide'>
-              Power Move Actions Complete
+              Power Move Actions Complete_TEST
             </p>
           </div>
         </div>
@@ -754,6 +761,7 @@ export function IndividualDashboard({
                   period={selectedPeriod}
                   onComplete={handleCompletePowerMove}
                   isPrimary={isPrimary}
+                  showMarkTodayCompleteButton
                 />
               )
             })}

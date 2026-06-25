@@ -28,6 +28,8 @@ export function useStreakTracker(
   const [error, setError] = useState<string | null>(null)
   const [trackingData, setTrackingData] = useState<StreakData[]>([])
 
+  console.log("useStreakTracker called with powerMoveId:", powerMoveId, "targetPerCycle:", targetPerCycle, "frequency:", frequency, "refreshKey:", refreshKey)
+
   // Load streak data
   useEffect(() => {
     if (!powerMoveId) {
@@ -73,7 +75,7 @@ const params = new URLSearchParams({
             }))
           : []
 
-        debugger
+       // debugger
         console.log("Loaded streak data:", data)
         setTrackingData(data)
         const calculatedStats = calculateStreakStats(data, targetPerCycle, frequency)
@@ -95,6 +97,7 @@ const params = new URLSearchParams({
 
     try {
       const dateStr = formatDateForDB(date)
+      
       const response = await fetch("/api/power-move-checkin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

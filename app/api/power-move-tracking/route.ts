@@ -126,7 +126,7 @@ export async function GET(request: Request) {
 
       if(data){
         //debugger;
-        console.log('data:', data);
+        // console.log('data:', data);
       }  
 
     if (error) {

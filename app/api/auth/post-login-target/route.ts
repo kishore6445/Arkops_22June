@@ -66,15 +66,15 @@ export async function POST(request: Request) {
       resolvedProfile = profileByEmail
     }
 
-    console.log("[Post-Login] User profile:", resolvedProfile)
-    console.log("[Post-Login] User role:", resolvedProfile?.role)
+    // console.log("[Post-Login] User profile:", resolvedProfile)
+    // console.log("[Post-Login] User role:", resolvedProfile?.role)
 
     if (shouldRedirectToSetPassword(resolvedProfile?.status)) {
       return NextResponse.json({ redirectTo: "/set-password", role: resolvedProfile?.role }, { status: 200 })
     }
 
     const redirectTo = resolveRedirectFromRole(resolvedProfile?.role)
-    console.log("[Post-Login] Resolved redirect:", redirectTo)
+    // console.log("[Post-Login] Resolved redirect:", redirectTo)
 
     return NextResponse.json({ redirectTo, role: resolvedProfile?.role }, { status: 200 })
   } catch (error) {

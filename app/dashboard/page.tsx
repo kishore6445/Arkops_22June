@@ -11,7 +11,7 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState('my-dashboard')
   const { currentUser, isLoading } = useUser()
   const role = (currentUser?.role ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
-  console.log("Current user role:", currentUser?.role, "Normalized role:", role)
+  // console.log("Current user role:", currentUser?.role, "Normalized role:", role)
   const isAdmin = role === 'super_admin' || role === 'superadmin' || role === 'company_admin' || role === 'companyadmin'
   const currentUserName = currentUser?.name ?? ''
   const currentUserId = currentUser?.id ?? ''

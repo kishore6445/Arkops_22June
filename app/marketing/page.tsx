@@ -149,8 +149,8 @@ export default function MarketingPage() {
     )
   }
 
-  console.log("Department Data:", departmentData)
-  console.log("Department Power Moves", departmentPowerMoves)
+  // console.log("Department Data:", departmentData)
+  // console.log("Department Power Moves", departmentPowerMoves)
 
   const config: DepartmentConfig = {
     name: `${brandConfig.name} - ${departmentData?.name ?? "Marketing"}`,
@@ -173,16 +173,16 @@ export default function MarketingPage() {
         ? []
         : departmentPowerMoves.map((pm) => {
          // debugger
-            console.log("PM Mapping Debug", {
-              name: pm.name,
-              weeklyTarget: pm.weeklyTarget,
-              currentTarget: pm.currentTarget,
-              currentActual: pm.currentActual,
-              weeklyActual: pm.weeklyActual,
-              selectedDays: pm.selectedDays,
-              startDate: pm.startDate,
-              endDate: pm.endDate,
-            })
+            // console.log("PM Mapping Debug", {
+            //   name: pm.name,
+            //   weeklyTarget: pm.weeklyTarget,
+            //   currentTarget: pm.currentTarget,
+            //   currentActual: pm.currentActual,
+            //   weeklyActual: pm.weeklyActual,
+            //   selectedDays: pm.selectedDays,
+            //   startDate: pm.startDate,
+            //   endDate: pm.endDate,
+            // })
 
             return {
               id: pm.id,

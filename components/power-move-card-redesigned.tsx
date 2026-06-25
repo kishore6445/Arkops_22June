@@ -295,6 +295,7 @@ interface PowerMoveCardRedesignedProps {
   period?: string
   onComplete?: (id: string) => void
   isPrimary?: boolean
+  showMarkTodayCompleteButton?: boolean
 }
 
 // Deterministic color from name first char — no random on render
@@ -338,6 +339,7 @@ export function PowerMoveCardRedesigned({
   period = "this-week",
   onComplete,
   isPrimary = false,
+  showMarkTodayCompleteButton = false,
 }: PowerMoveCardRedesignedProps) {
   console.log("Rendering PowerMoveCardRedesigned for:", pm.name, "Target:", target, "Actual:", actual, "Period:", period)
   const [streakOpen, setStreakOpen] = useState(false)
@@ -419,32 +421,38 @@ export function PowerMoveCardRedesigned({
         </div>
 
         {/* ── Mark Today Complete button ── */}
-        <div className="px-5 pb-3">
-          <button
-            onClick={async () => {
-              if (isTodayCompleted || todayCompleted) return
+        {showMarkTodayCompleteButton && (
+          <div className="px-5 pb-3">
+            <button
+              onClick={async () => {
+                if (isTodayCompleted || todayCompleted) return
 
-              try {
-                
-                await markComplete()
-                setTodayCompleted(true)
-                // setRefreshKey((key) => key + 1)
-                await onComplete?.(pm.id)
-              } catch {
-                // Ignore failure here; UI will re-sync on next load
-              }
-            }}
-            disabled={isButtonDisabled}
-            className={`flex items-center gap-2 text-white text-[13px] font-semibold rounded-lg px-4 py-2 transition-colors ${
-              isButtonDisabled
-                ? "bg-gray-300 cursor-not-allowed"
-                : "bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700"
-            }`}
-          >
-            <CheckCircle2 className="h-4 w-4" strokeWidth={2.5} />
-            {todayCompleted || showTodayCompletedLabel ? "Completed Today" : isTargetComplete ? "Target Completed" : "Mark Today Complete_test"}
-          </button>
-        </div>
+                try {
+
+                  console.log("CLICK START", pm.id)
+
+                  await markComplete()
+                  console.log("STREAK DONE", pm.id)
+
+                  setTodayCompleted(true)
+                  setRefreshKey((key) => key + 1)
+                  await onComplete?.(pm.id)
+                } catch {
+                  // Ignore failure here; UI will re-sync on next load
+                }
+              }}
+              disabled={isButtonDisabled}
+              className={`flex items-center gap-2 text-white text-[13px] font-semibold rounded-lg px-4 py-2 transition-colors ${
+                isButtonDisabled
+                  ? "bg-gray-300 cursor-not-allowed"
+                  : "bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700"
+              }`}
+            >
+              <CheckCircle2 className="h-4 w-4" strokeWidth={2.5} />
+              {todayCompleted || showTodayCompletedLabel ? "Completed Today" : isTargetComplete ? "Target Completed" : "Mark Today Complete_test"}
+            </button>
+          </div>
+        )}
 
         {/* ── Divider ── */}
         <div className="border-t border-gray-100 mx-5" />

@@ -15,9 +15,9 @@ function getAdminClient() {
 }
 
 function toDateString(date: Date) {
-  const year = date.getUTCFullYear()
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0")
-  const day = String(date.getUTCDate()).padStart(2, "0")
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
   return `${year}-${month}-${day}`
 }
 
@@ -27,10 +27,7 @@ export async function GET(request: Request) {
     const powerMoveIds = searchParams.get("powerMoveIds")
 
     if (!powerMoveIds) {
-      return NextResponse.json(
-        { error: "Missing powerMoveIds." },
-        { status: 400 },
-      )
+      return NextResponse.json({ error: "Missing powerMoveIds." }, { status: 400 })
     }
 
     const ids = powerMoveIds
@@ -44,19 +41,32 @@ export async function GET(request: Request) {
 
     const supabase = getAdminClient()
 
-    const today = new Date()
-    const endDate = toDateString(today)
+    const { data: powerMoves, error: powerMovesError } = await supabase
+      .from("power_moves")
+      .select("id, start_date, end_date")
+      .in("id", ids)
 
-    const startDate = new Date()
-    startDate.setUTCDate(startDate.getUTCDate() - 90)
-    const startDateStr = toDateString(startDate)
+    if (powerMovesError) {
+      return NextResponse.json({ error: powerMovesError.message }, { status: 500 })
+    }
+
+    const powerMoveMap = new Map(
+      (powerMoves ?? []).map((pm) => [
+        pm.id,
+        {
+          startDate: pm.start_date,
+          endDate: pm.end_date,
+        },
+      ]),
+    )
+
+    const todayStr = toDateString(new Date())
 
     const { data, error } = await supabase
       .from("power_move_tracking")
-      .select("power_move_id, period_date, is_completed, actual")
+      .select("power_move_id, period_date, is_completed, actual, target")
       .in("power_move_id", ids)
-      .gte("period_date", startDateStr)
-      .lte("period_date", endDate)
+      .lte("period_date", todayStr)
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
@@ -65,15 +75,21 @@ export async function GET(request: Request) {
     const progressMap = new Map<string, number>()
 
     for (const row of data ?? []) {
-      const isCompleted =
-        row.is_completed === true || Number(row.actual ?? 0) > 0
+      const powerMove = powerMoveMap.get(row.power_move_id)
+      if (!powerMove) continue
 
-      if (!isCompleted) continue
+      if (powerMove.startDate && row.period_date < powerMove.startDate) continue
+      if (powerMove.endDate && row.period_date > powerMove.endDate) continue
 
+     // const isDailyRow = Number(row.target ?? 0) === 1
+      const isCompleted = row.is_completed === true || Number(row.actual ?? 0) > 0
+
+      if ( !isCompleted) continue
+
+      // progressMap.set(row.power_move_id, (progressMap.get(row.power_move_id) ?? 0) + 1)
       progressMap.set(
-        row.power_move_id,
-        (progressMap.get(row.power_move_id) ?? 0) + 1,
-      )
+  row.power_move_id,
+  (progressMap.get(row.power_move_id) ?? 0) + Number(row.actual ?? 0),)
     }
 
     const progress = ids.map((id) => ({
@@ -85,10 +101,7 @@ export async function GET(request: Request) {
   } catch (error) {
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unable to load cycle progress.",
+        error: error instanceof Error ? error.message : "Unable to load cycle progress.",
       },
       { status: 500 },
     )

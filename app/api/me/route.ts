@@ -103,7 +103,7 @@ export async function GET(request: Request) {
         ? await getCompanyBrandSlugs(supabase, profile.company_id)
         : []
 
-    console.log("[api/me] profile role=", profile.role)
+    // console.log("[api/me] profile role=", profile.role)
 
     return NextResponse.json(
       {

@@ -21,11 +21,11 @@ function createMockClient() {
       }
     },
     setSession: async (sessionObj: any) => {
-      console.log("[preview-auth] setSession called")
+      // console.log("[preview-auth] setSession called")
       return { data: sessionObj, error: null }
     },
     signOut: async () => {
-      console.log("[preview-auth] signOut called")
+      // console.log("[preview-auth] signOut called")
       return { error: null }
     },
     onAuthStateChange: (callback: any) => {

@@ -67,8 +67,8 @@ export function useDepartmentUsers(departmentKey: string) {
 
         const usersResult = await usersResponse.json().catch(() => ({}))
         const assignmentsResult = await assignmentsResponse.json().catch(() => ({}))
-          console.log("Users Result:", usersResult)
-        console.log("Assignments Result:", assignmentsResult)
+        //   console.log("Users Result:", usersResult)
+        // console.log("Assignments Result:", assignmentsResult)
 
         if (!usersResponse.ok) {
           throw new Error(usersResult?.error || "Unable to load users")

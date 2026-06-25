@@ -109,8 +109,8 @@ export function DepartmentPage({ config, departmentKey }: DepartmentPageProps) {
   const { toast } = useToast()
   const { mode } = useAppMode()
 
-  console.log("Current Brand:", currentBrand);
-  console.log("Department config:", config)
+  // console.log("Current Brand:", currentBrand);
+  // console.log("Department config:", config)
 
   const safeConfig = {
     ...config,

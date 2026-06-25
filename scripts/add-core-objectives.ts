@@ -32,5 +32,5 @@ const coreObjectives = {
   },
 };
 
-console.log("Core Objectives to add:");
-console.log(JSON.stringify(coreObjectives, null, 2));
+// console.log("Core Objectives to add:");
+// console.log(JSON.stringify(coreObjectives, null, 2));

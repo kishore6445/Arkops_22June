@@ -61,22 +61,22 @@ export default function SignInPage() {
 
   const completeSignIn = async (accessToken: string, sessionObj: any) => {
     try {
-      console.log("[signin] completeSignIn called with accessToken")
+      // console.log("[signin] completeSignIn called with accessToken")
       
       // additionally set the session on the Supabase client so getSession() works
       if (typeof window !== "undefined" && supabase && typeof supabase.auth === "object" && supabase.auth.setSession) {
         try {
-          console.log("[signin] calling supabase.auth.setSession")
+          // console.log("[signin] calling supabase.auth.setSession")
           const { data: setData, error: setError } = await supabase.auth.setSession(sessionObj)
           console.log("[signin] setSession returned", setData, setError)
         } catch (err) {
-          console.warn("[signin] Unable to set supabase client session", err)
+          // console.warn("[signin] Unable to set supabase client session", err)
         }
       } else {
-        console.log("[signin] supabase.auth.setSession not available")
+        // console.log("[signin] supabase.auth.setSession not available")
       }
 
-      console.log("[signin] calling /api/auth/session")
+      // console.log("[signin] calling /api/auth/session")
       const sessionResponse = await fetch("/api/auth/session", {
         method: "POST",
         headers: {
@@ -87,7 +87,7 @@ export default function SignInPage() {
       console.log("[signin] sessionResponse status:", sessionResponse.status)
       if (!sessionResponse.ok) {
         const result = await sessionResponse.json().catch(() => null)
-        console.log("[signin] session error:", result)
+        // console.log("[signin] session error:", result)
         setErrorMessage(result?.error || "Unable to establish secure session. Please try again.")
         setIsLoading(false)
         return
@@ -110,12 +110,12 @@ export default function SignInPage() {
       }
 
       const result = await targetResponse.json().catch(() => null)
-      console.log("[signin] target result:", result)
+      // console.log("[signin] target result:", result)
       const redirectTo = typeof result?.redirectTo === "string" ? result.redirectTo : "/dashboard"
-      console.log("[signin] redirecting to:", redirectTo)
+      // console.log("[signin] redirecting to:", redirectTo)
       window.location.replace(redirectTo)
     } catch (error) {
-      console.error("[signin] completeSignIn error:", error)
+      // console.error("[signin] completeSignIn error:", error)
       setErrorMessage("Unable to complete sign in right now. Please try again.")
       setIsLoading(false)
     }

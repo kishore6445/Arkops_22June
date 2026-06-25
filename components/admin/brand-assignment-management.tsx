@@ -63,7 +63,7 @@ export function BrandAssignmentManagement() {
       const response = await fetch("/api/admin/company-brands", { cache: "no-store", headers })
       const raw = await response.text()
       const result = raw ? JSON.parse(raw) : {}
-      console.log("[BrandAssignmentManagement] API response:", { status: response.status, data: result })
+      // console.log("[BrandAssignmentManagement] API response:", { status: response.status, data: result })
       if (response.ok && Array.isArray(result.brands)) {
         setCompanyBrands(result.brands)
         console.log("[BrandAssignmentManagement] Company brands loaded:", result.brands)
@@ -72,7 +72,7 @@ export function BrandAssignmentManagement() {
         setCompanyBrands([])
       }
     } catch (error) {
-      console.error("[BrandAssignmentManagement] Failed to load company brands:", error)
+      // console.error("[BrandAssignmentManagement] Failed to load company brands:", error)
       setCompanyBrands([])
     } finally {
       setIsLoadingBrands(false)
@@ -85,7 +85,7 @@ export function BrandAssignmentManagement() {
 
     const result = await response.json()
 
-    console.log("Assigments fetched", result.assignments);
+    // console.log("Assigments fetched", result.assignments);
     if (response.ok && Array.isArray(result.assignments)) {
       setAssignments(result.assignments)
     }
@@ -207,7 +207,7 @@ export function BrandAssignmentManagement() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(assignmentData),
       })
-      console.log("Response is"+response)
+      // console.log("Response is"+response)
       if (response.ok) {
         const result = await response.json()
         if (result.assignment) {

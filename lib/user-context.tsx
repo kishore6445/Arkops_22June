@@ -84,12 +84,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
         // In preview mode, use mock user
         if (isPreviewMode()) {
-          console.log("[UserProvider] Preview mode detected - using mock user")
+          // console.log("[UserProvider] Preview mode detected - using mock user")
           
           // Ensure preview session exists
           const existingUser = getPreviewUser()
           if (!existingUser) {
-            console.log("[UserProvider] Creating preview session...")
+            // console.log("[UserProvider] Creating preview session...")
             createPreviewSession()
           }
           
